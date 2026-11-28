@@ -9,6 +9,7 @@ func (app *application) logRequest(next http.Handler) http.Handler {
 		var (
 			ip = r.RemoteAddr 
 			proto = r.Proto 
+			method = r.Method 
 			uri = r.URL.RequestURI() 
 		)
 

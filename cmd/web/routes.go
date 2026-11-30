@@ -16,5 +16,5 @@ func (app *application) routes() http.Handler {
 	mux.HandleFunc("GET /note/create", app.noteCreate)
 	mux.HandleFunc("POST /note/create", app.noteCreatePost)
 
-	return app.logRequest(commonHeaders(mux)) 
+	return app.recoverPanic(app.logRequest(commonHeaders(mux))) 
 }

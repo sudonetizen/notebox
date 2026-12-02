@@ -46,7 +46,9 @@ func (app *application) noteView(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *application) noteCreate(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("display form for creating note\n"))
+	data := app.newTemplateData(r) 
+
+	app.render(w, r, http.StatusOK, "create.tmpl", data) 
 }
 
 func (app *application) noteCreatePost(w http.ResponseWriter, r *http.Request) {

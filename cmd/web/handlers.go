@@ -52,9 +52,19 @@ func (app *application) noteCreate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *application) noteCreatePost(w http.ResponseWriter, r *http.Request) {
-	title := "somekind of title"
-	content := "somekind of content"
-	expires := 4 
+	err := r.ParseForm() 
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest) 
+		return 
+	}
+
+	title := r.PostForm.Get("title") 
+	content := r.PostForm.Get("content") 
+
+	expires, err := strconv.Atoi(r.PostForm.Get("expires")) 
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest) 
+	}
 
 	id, err := app.notes.Insert(title, content, expires)
 	if err != nil {

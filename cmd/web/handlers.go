@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"errors"
 	"strconv"
+	"strings"
 	"net/http"
+	"unicode/utf8"
 	"notebox/internal/models"
 ) 
 
@@ -64,6 +66,27 @@ func (app *application) noteCreatePost(w http.ResponseWriter, r *http.Request) {
 	expires, err := strconv.Atoi(r.PostForm.Get("expires")) 
 	if err != nil {
 		app.clientError(w, http.StatusBadRequest) 
+	}
+
+	fieldErrors := map[string]string{} 
+
+	if strings.TrimSpace(title) == "" {
+		fieldErrors["title"] = "blank title" 
+	} else if utf8.RuneCountInString(title) > 100 {
+		fieldErrors["title"] = "more than 100 chars" 
+	}
+
+	if strings.TrimSpace(content) == "" {
+		fieldErrors["content"] = "blank content" 
+	} 
+
+	if expires != 1 && expires != 7 && expires != 365 {
+		fieldErrors["expires"] = "expire duration should be 1 or 7 or 365 days"
+	}
+
+	if len(fieldErrors) > 0 {
+		fmt.Fprint(w, fieldErrors) 
+		return 
 	}
 
 	id, err := app.notes.Insert(title, content, expires)

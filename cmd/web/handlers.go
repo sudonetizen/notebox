@@ -10,6 +10,12 @@ import (
 	"notebox/internal/models"
 ) 
 
+type noteCreateForm struct {
+	Title string 
+	Content string 
+	Expires int
+	FieldErrors map[string]string 
+}
 
 func (app *application) home(w http.ResponseWriter, r *http.Request) {
 	notes, err := app.notes.Latest() 
@@ -49,6 +55,9 @@ func (app *application) noteView(w http.ResponseWriter, r *http.Request) {
 
 func (app *application) noteCreate(w http.ResponseWriter, r *http.Request) {
 	data := app.newTemplateData(r) 
+	data.Form = noteCreateForm{
+		Expires: 365,
+	} 
 
 	app.render(w, r, http.StatusOK, "create.tmpl", data) 
 }
@@ -60,36 +69,41 @@ func (app *application) noteCreatePost(w http.ResponseWriter, r *http.Request) {
 		return 
 	}
 
-	title := r.PostForm.Get("title") 
-	content := r.PostForm.Get("content") 
-
 	expires, err := strconv.Atoi(r.PostForm.Get("expires")) 
 	if err != nil {
 		app.clientError(w, http.StatusBadRequest) 
 	}
 
-	fieldErrors := map[string]string{} 
-
-	if strings.TrimSpace(title) == "" {
-		fieldErrors["title"] = "blank title" 
-	} else if utf8.RuneCountInString(title) > 100 {
-		fieldErrors["title"] = "more than 100 chars" 
+	form := noteCreateForm{
+		Title: r.PostForm.Get("title"),
+		Content: r.PostForm.Get("content"),
+		Expires: expires,
+		FieldErrors : map[string]string{},
 	}
 
-	if strings.TrimSpace(content) == "" {
-		fieldErrors["content"] = "blank content" 
+
+	if strings.TrimSpace(form.Title) == "" {
+		form.FieldErrors["title"] = "blank title" 
+	} else if utf8.RuneCountInString(form.Title) > 100 {
+		form.FieldErrors["title"] = "more than 100 chars" 
+	}
+
+	if strings.TrimSpace(form.Content) == "" {
+		form.FieldErrors["content"] = "blank content" 
 	} 
 
-	if expires != 1 && expires != 7 && expires != 365 {
-		fieldErrors["expires"] = "expire duration should be 1 or 7 or 365 days"
+	if form.Expires != 1 && form.Expires != 7 && form.Expires != 365 {
+		form.FieldErrors["expires"] = "expire duration should be 1 or 7 or 365 days"
 	}
 
-	if len(fieldErrors) > 0 {
-		fmt.Fprint(w, fieldErrors) 
+	if len(form.FieldErrors) > 0 {
+		data := app.newTemplateData(r) 
+		data.Form = form 
+		app.render(w, r, http.StatusUnprocessableEntity, "create.tmpl", data) 
 		return 
 	}
 
-	id, err := app.notes.Insert(title, content, expires)
+	id, err := app.notes.Insert(form.Title, form.Content, form.Expires)
 	if err != nil {
 		app.serverError(w, r, err)
 		return 

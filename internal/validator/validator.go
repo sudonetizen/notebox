@@ -13,7 +13,7 @@ type Validator struct {
 
 
 func (v *Validator) Valid() bool {
-	return len(v.FieldErorrs) == 0 
+	return len(v.FieldErrors) == 0 
 }
 
 
@@ -46,7 +46,7 @@ func MaxChars(value string, n int) bool {
 
 
 func PermittedValue[T comparable](value T, permittedValues ...T) bool {
-	return slice.Contains(permittedValues, value) 
+	return slices.Contains(permittedValues, value) 
 }
 
 

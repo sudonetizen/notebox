@@ -4,17 +4,17 @@ import (
 	"fmt"
 	"errors"
 	"strconv"
-	"strings"
 	"net/http"
-	"unicode/utf8"
+
 	"notebox/internal/models"
+	"notebox/internal/validator"
 ) 
 
 type noteCreateForm struct {
 	Title string 
 	Content string 
 	Expires int
-	FieldErrors map[string]string 
+	validator.Validator
 }
 
 func (app *application) home(w http.ResponseWriter, r *http.Request) {
@@ -78,30 +78,20 @@ func (app *application) noteCreatePost(w http.ResponseWriter, r *http.Request) {
 		Title: r.PostForm.Get("title"),
 		Content: r.PostForm.Get("content"),
 		Expires: expires,
-		FieldErrors : map[string]string{},
 	}
 
+	form.CheckField(validator.NotBlank(form.Title), "title", "blank title") 
+	form.CheckField(validator.MaxChars(form.Title, 100), "title", "more than 100 chars") 
+	form.CheckField(validator.NotBlank(form.Content), "content", "blank content") 
+	form.CheckField(validator.PermittedValue(form.Expires, 1, 7, 365), "expires", "expire duration should be 1 or 7 or 365 days") 
 
-	if strings.TrimSpace(form.Title) == "" {
-		form.FieldErrors["title"] = "blank title" 
-	} else if utf8.RuneCountInString(form.Title) > 100 {
-		form.FieldErrors["title"] = "more than 100 chars" 
-	}
-
-	if strings.TrimSpace(form.Content) == "" {
-		form.FieldErrors["content"] = "blank content" 
-	} 
-
-	if form.Expires != 1 && form.Expires != 7 && form.Expires != 365 {
-		form.FieldErrors["expires"] = "expire duration should be 1 or 7 or 365 days"
-	}
-
-	if len(form.FieldErrors) > 0 {
-		data := app.newTemplateData(r) 
+	if !form.Valid() {
+		data := app.newTemplateData(r) 	
 		data.Form = form 
 		app.render(w, r, http.StatusUnprocessableEntity, "create.tmpl", data) 
 		return 
-	}
+	} 
+
 
 	id, err := app.notes.Insert(form.Title, form.Content, form.Expires)
 	if err != nil {

@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"flag"
+	"time" 
 	"log/slog"
 	"net/http"
 	"database/sql"
@@ -10,6 +11,8 @@ import (
 	"notebox/internal/models"
 
 	"github.com/joho/godotenv" 
+	"github.com/alexedwards/scs/mysqlstore" 
+	"github.com/alexedwards/scs/v2" 
 	_"github.com/go-sql-driver/mysql"
 ) 
 
@@ -19,6 +22,7 @@ type application struct {
 	logger *slog.Logger 
 	notes *models.NoteModel 
 	templateCache map[string]*template.Template 
+	sessionManager *scs.SessionManager 
 }
 
 
@@ -48,17 +52,26 @@ func main() {
 	defer db.Close()
 
 
-	// int application struct 
+	// templ cache 
 	templateCache, err := newTemplateCache()
 	if err != nil {
 		logger.Error(err.Error())
 		os.Exit(1) 
 	}
 
+	
+	// session mngr 
+	sessionManager := scs.New() 
+	sessionManager.Store = mysqlstore.New(db) 
+	sessionManager.Lifetime = 12 * time.Hour 
+
+	
+	// int application struct 
 	app := &application{
 		logger: logger,
 		notes: &models.NoteModel{DB: db}, 
 		templateCache: templateCache, 
+		sessionManager: sessionManager, 
 	}
 
 

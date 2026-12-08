@@ -12,6 +12,7 @@ type templateData struct {
 	Note models.Note 
 	Notes []models.Note
 	Form any
+	Yesnote string 
 }
 
 

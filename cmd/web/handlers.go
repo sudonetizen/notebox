@@ -47,8 +47,11 @@ func (app *application) noteView(w http.ResponseWriter, r *http.Request) {
 		return 
 	}
 
+	yesnote := app.sessionManager.PopString(r.Context(), "yesnote") 
+
 	data := app.newTemplateData(r) 
 	data.Note = note 
+	data.Yesnote = yesnote 
 
 	app.render(w, r, http.StatusOK, "view.tmpl", data)
 }
@@ -98,6 +101,8 @@ func (app *application) noteCreatePost(w http.ResponseWriter, r *http.Request) {
 		app.serverError(w, r, err)
 		return 
 	}
+
+	app.sessionManager.Put(r.Context(), "yesnote", "note created") 
 
 	http.Redirect(w, r, fmt.Sprintf("/note/view/%d", id), http.StatusSeeOther)
 }

@@ -47,11 +47,8 @@ func (app *application) noteView(w http.ResponseWriter, r *http.Request) {
 		return 
 	}
 
-	yesnote := app.sessionManager.PopString(r.Context(), "yesnote") 
-
 	data := app.newTemplateData(r) 
 	data.Note = note 
-	data.Yesnote = yesnote 
 
 	app.render(w, r, http.StatusOK, "view.tmpl", data)
 }

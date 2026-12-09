@@ -76,10 +76,16 @@ func main() {
 
 
 	logger.Info("starting server", "addr", *addr)
+	
+	// server struct 
+	srv := &http.Server{
+		Addr: *addr,
+		Handler: app.routes(), 
+	}
 
 
 	// listen and serve 
-	err = http.ListenAndServe(*addr, app.routes())
+	err = srv.ListenAndServe()
 	logger.Error(err.Error())
 	os.Exit(1)
 }

@@ -64,6 +64,7 @@ func main() {
 	sessionManager := scs.New() 
 	sessionManager.Store = mysqlstore.New(db) 
 	sessionManager.Lifetime = 12 * time.Hour 
+	sessionManager.Cookie.Secure = true 
 
 	
 	// int application struct 
@@ -86,7 +87,7 @@ func main() {
 
 
 	// listen and serve 
-	err = srv.ListenAndServe()
+	err = srv.ListenAndServeTLS("./tls/cert.pem", "./tls/key.pem")
 	logger.Error(err.Error())
 	os.Exit(1)
 }

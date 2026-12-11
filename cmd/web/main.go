@@ -6,6 +6,7 @@ import (
 	"time" 
 	"log/slog"
 	"net/http"
+	"crypto/tls"
 	"database/sql"
 	"html/template"
 	"notebox/internal/models"
@@ -77,12 +78,19 @@ func main() {
 
 
 	logger.Info("starting server", "addr", *addr)
+
+	// tls config 
+	tlsConfig := &tls.Config{
+		CurvePreferences: []tls.CurveID{tls.X25519, tls.CurveP256}, 
+	}
+
 	
 	// server struct 
 	srv := &http.Server{
 		Addr: *addr,
 		Handler: app.routes(), 
 		ErrorLog: slog.NewLogLogger(logger.Handler(), slog.LevelError), 
+		TLSConfig: tlsConfig, 
 	}
 
 

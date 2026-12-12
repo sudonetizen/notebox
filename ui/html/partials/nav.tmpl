@@ -1,6 +1,13 @@
 {{define "nav"}}
 <nav>
-	<a href='/'>Home</a>
-	<a href='/note/create'>create note</a>
+	<div> 
+		<a href='/'>Home</a>
+		<a href='/note/create'>create note</a>
+	</div> 
+	<div>
+		<a href='/user/signup'>signup</a>
+		<a href='/user/login'>login</a>
+		<form action='/user/logout' method='POST'><button>logout</button></form> 
+	</div> 
 </nav>
 {{end}}

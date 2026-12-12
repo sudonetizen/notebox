@@ -104,3 +104,27 @@ func (app *application) noteCreatePost(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, fmt.Sprintf("/note/view/%d", id), http.StatusSeeOther)
 }
 
+
+func (app *application) userSignup(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "signing up user..") 
+}
+
+
+func (app *application) userSignupPost(w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "creating user..") 
+}
+
+
+func (app *application) userLogin (w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "logging user..") 
+}
+
+
+func (app *application) userLoginPost (w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "logging user..") 
+}
+
+
+func (app *application) userLogoutPost (w http.ResponseWriter, r *http.Request) {
+	fmt.Fprintln(w, "logout user..") 
+}

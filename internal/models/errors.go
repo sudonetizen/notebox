@@ -5,3 +5,7 @@ import (
 )
 
 var ErrNoRecord = errors.New("no matching record found")
+
+var ErrInvalidCredentials= errors.New("invalid credentials")
+
+var ErrDupEmail = errors.New("duplicate email")

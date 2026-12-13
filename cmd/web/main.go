@@ -22,6 +22,7 @@ import (
 type application struct {
 	logger *slog.Logger 
 	notes *models.NoteModel 
+	users *models.UserModel 
 	templateCache map[string]*template.Template 
 	sessionManager *scs.SessionManager 
 }
@@ -72,6 +73,7 @@ func main() {
 	app := &application{
 		logger: logger,
 		notes: &models.NoteModel{DB: db}, 
+		users: &models.UserModel{DB: db}, 
 		templateCache: templateCache, 
 		sessionManager: sessionManager, 
 	}

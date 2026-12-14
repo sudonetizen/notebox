@@ -17,6 +17,13 @@ type noteCreateForm struct {
 	validator.Validator
 }
 
+type userSignupForm struct {
+	Name string `form:"name"`
+	Email string `form:"email"` 
+	Password string `form:"password"`
+	validator.Validator `form:"-"`
+}
+
 func (app *application) home(w http.ResponseWriter, r *http.Request) {
 	notes, err := app.notes.Latest() 
 	if err != nil {
@@ -106,7 +113,9 @@ func (app *application) noteCreatePost(w http.ResponseWriter, r *http.Request) {
 
 
 func (app *application) userSignup(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "signing up user..") 
+	data := app.newTemplateData(r) 
+	data.Form = userSignupForm{} 
+	app.render(w, r, http.StatusOK, "signup.tmpl", data) 
 }
 
 

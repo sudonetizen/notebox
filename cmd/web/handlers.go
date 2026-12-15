@@ -120,6 +120,31 @@ func (app *application) userSignup(w http.ResponseWriter, r *http.Request) {
 
 
 func (app *application) userSignupPost(w http.ResponseWriter, r *http.Request) {
+	err := r.ParseForm() 
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest) 
+		return 
+	}
+
+	form := userSignupForm{
+		Name: r.PostForm.Get("name"),
+		Email: r.PostForm.Get("email"),
+		Password: r.PostForm.Get("password"),
+	}
+
+	form.CheckField(validator.NotBlank(form.Name), "name", "blank name")
+	form.CheckField(validator.NotBlank(form.Email), "email", "blank email")
+	form.CheckField(validator.Matches(form.Email, validator.EmailRX), "email", "invalid email") 
+	fmt.Fprintln(w, form.Email) 
+	form.CheckField(validator.NotBlank(form.Password), "password", "blank password")
+	form.CheckField(validator.MinChars(form.Password, 8), "password", "less than 8 chars")
+
+	if !form.Valid() {
+		data := app.newTemplateData(r) 
+		data.Form = form 
+		app.render(w, r, http.StatusUnprocessableEntity, "signup.tmpl", data) 
+	}
+
 	fmt.Fprintln(w, "creating user..") 
 }
 

@@ -24,6 +24,12 @@ type userSignupForm struct {
 	validator.Validator `form:"-"`
 }
 
+type userLoginForm struct {
+	Email string  
+	Password string 
+	validator.Validator 
+}
+
 func (app *application) home(w http.ResponseWriter, r *http.Request) {
 	notes, err := app.notes.Latest() 
 	if err != nil {
@@ -165,7 +171,9 @@ func (app *application) userSignupPost(w http.ResponseWriter, r *http.Request) {
 
 
 func (app *application) userLogin (w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "logging user..") 
+	data := app.newTemplateData(r) 
+	data.Form = userLoginForm{} 
+	app.render(w, r, http.StatusOK, "login.tmpl", data) 
 }
 
 

@@ -178,7 +178,49 @@ func (app *application) userLogin (w http.ResponseWriter, r *http.Request) {
 
 
 func (app *application) userLoginPost (w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintln(w, "logging user..") 
+	err := r.ParseForm() 
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest) 
+		return 
+	}
+
+	form := userLoginForm{
+		Email: r.PostForm.Get("email"),
+		Password: r.PostForm.Get("password"),
+	} 
+
+	form.CheckField(validator.NotBlank(form.Email), "email", "blank email")	
+	form.CheckField(validator.Matches(form.Email, validator.EmailRX), "email", "invalid email") 
+	form.CheckField(validator.NotBlank(form.Password), "password", "blank password")
+
+	if !form.Valid() {
+		data := app.newTemplateData(r) 
+		data.Form = form 
+		app.render(w, r, http.StatusUnprocessableEntity, "login.tmpl", data) 
+		return 
+	}	
+
+	id, err := app.users.Authenticate(form.Email, form.Password) 
+	if err != nil {
+		if errors.Is(err, models.ErrInvalidCredentials) {
+			form.AddNonFieldError("incorrect email or password") 
+			data := app.newTemplateData(r) 	
+			data.Form = form 
+			app.render(w, r, http.StatusUnprocessableEntity, "login.tmpl", data) 
+		} else {
+			app.serverError(w, r, err) 	
+		}
+		return 
+	}
+
+	err = app.sessionManager.RenewToken(r.Context())
+	if err != nil {
+		app.serverError(w, r, err) 
+		return 
+	}
+
+	app.sessionManager.Put(r.Context(), "authenticatedUserId", id) 
+	http.Redirect(w, r, "/note/create", http.StatusSeeOther) 
 }
 
 

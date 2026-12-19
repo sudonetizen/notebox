@@ -49,5 +49,6 @@ func (app *application) newTemplateData(r *http.Request) templateData {
 	return templateData{
 		CurrentYear: time.Now().Year(), 
 		Yesnote: app.sessionManager.PopString(r.Context(), "yesnote"), 
+		IsAuthenticated: app.isAuthenticated(r),
 	} 
 }

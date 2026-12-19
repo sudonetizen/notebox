@@ -13,6 +13,7 @@ type templateData struct {
 	Notes []models.Note
 	Form any
 	Yesnote string 
+	IsAuthenticated bool 
 }
 
 

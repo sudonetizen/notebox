@@ -2,12 +2,17 @@
 <nav>
 	<div> 
 		<a href='/'>Home</a>
-		<a href='/note/create'>create note</a>
+		{{if .IsAuthenticated}}
+			<a href='/note/create'>create note</a>
+		{{end}} 
 	</div> 
 	<div>
-		<a href='/user/signup'>signup</a>
-		<a href='/user/login'>login</a>
-		<form action='/user/logout' method='POST'><button>logout</button></form> 
+		{{if .IsAuthenticated}}
+			<form action='/user/logout' method='POST'><button>logout</button></form> 
+		{{else}} 
+			<a href='/user/signup'>signup</a>
+			<a href='/user/login'>login</a>
+		{{end}} 
 	</div> 
 </nav>
 {{end}}

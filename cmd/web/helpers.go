@@ -5,6 +5,8 @@ import (
 	"time"
 	"bytes"
 	"net/http"
+
+	"github.com/justinas/nosurf" 
 )
 
 
@@ -50,5 +52,6 @@ func (app *application) newTemplateData(r *http.Request) templateData {
 		CurrentYear: time.Now().Year(), 
 		Yesnote: app.sessionManager.PopString(r.Context(), "yesnote"), 
 		IsAuthenticated: app.isAuthenticated(r),
+		CSRFToken: nosurf.Token(r), 
 	} 
 }

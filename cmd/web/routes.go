@@ -18,19 +18,19 @@ func (app *application) routes() http.Handler {
 	// mux.HandleFunc("POST /note/create", app.noteCreatePost)
 
 	// no auth required 
-	mux.Handle("GET /{$}", app.sessionManager.LoadAndSave(http.HandlerFunc(app.home)))
-	mux.Handle("GET /note/view/{id}", app.sessionManager.LoadAndSave(http.HandlerFunc(app.noteView)))
+	mux.Handle("GET /{$}", app.sessionManager.LoadAndSave(noSurf(http.HandlerFunc(app.home))))
+	mux.Handle("GET /note/view/{id}", app.sessionManager.LoadAndSave(noSurf(http.HandlerFunc(app.noteView))))
 
-	mux.Handle("GET /user/signup", app.sessionManager.LoadAndSave(http.HandlerFunc(app.userSignup)))
-	mux.Handle("POST /user/signup", app.sessionManager.LoadAndSave(http.HandlerFunc(app.userSignupPost)))
-	mux.Handle("GET /user/login", app.sessionManager.LoadAndSave(http.HandlerFunc(app.userLogin)))
-	mux.Handle("POST /user/login", app.sessionManager.LoadAndSave(http.HandlerFunc(app.userLoginPost)))
+	mux.Handle("GET /user/signup", app.sessionManager.LoadAndSave(noSurf(http.HandlerFunc(app.userSignup))))
+	mux.Handle("POST /user/signup", app.sessionManager.LoadAndSave(noSurf(http.HandlerFunc(app.userSignupPost)))) 
+	mux.Handle("GET /user/login", app.sessionManager.LoadAndSave(noSurf(http.HandlerFunc(app.userLogin))))
+	mux.Handle("POST /user/login", app.sessionManager.LoadAndSave(noSurf(http.HandlerFunc(app.userLoginPost))))
 
 	// auth required 
-	mux.Handle("GET /note/create/", app.sessionManager.LoadAndSave(app.requireAuthentication(http.HandlerFunc(app.noteCreate)))) 
-	mux.Handle("POST /note/create/", app.sessionManager.LoadAndSave(app.requireAuthentication(http.HandlerFunc(app.noteCreatePost))))
+	mux.Handle("GET /note/create/", app.sessionManager.LoadAndSave(noSurf(app.requireAuthentication(http.HandlerFunc(app.noteCreate))))) 
+	mux.Handle("POST /note/create/", app.sessionManager.LoadAndSave(noSurf(app.requireAuthentication(http.HandlerFunc(app.noteCreatePost)))))
 
-	mux.Handle("POST /user/logout", app.sessionManager.LoadAndSave(app.requireAuthentication(http.HandlerFunc(app.userLogoutPost)))) 
+	mux.Handle("POST /user/logout", app.sessionManager.LoadAndSave(noSurf(app.requireAuthentication(http.HandlerFunc(app.userLogoutPost))))) 
 
 	return app.recoverPanic(app.logRequest(commonHeaders(mux))) 
 }

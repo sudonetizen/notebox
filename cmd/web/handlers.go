@@ -238,6 +238,3 @@ func (app *application) userLogoutPost (w http.ResponseWriter, r *http.Request) 
 }
 
 
-func (app *application) isAuthenticated(r *http.Request) bool {
-	return app.sessionManager.Exists(r.Context(), "authenticatedUserId") 
-}

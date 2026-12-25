@@ -1,13 +1,18 @@
 package main
 
-import "net/http"
+import (
+	"net/http"
+	
+	"notebox/ui"
+)
 
 
 func (app *application) routes() http.Handler {
 	// server mux and file server 
 	mux := http.NewServeMux()
-	fileServer := http.FileServer(http.Dir("./ui/static/"))
-	mux.Handle("GET /static/", http.StripPrefix("/static", fileServer))
+	//fileServer := http.FileServer(http.Dir("./ui/static/"))
+	//mux.Handle("GET /static/", http.StripPrefix("/static", fileServer))
+	mux.Handle("GET /static/", http.FileServerFS(ui.Files))
 
 	
 	// handle and handle functions 

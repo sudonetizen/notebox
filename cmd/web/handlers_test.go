@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"testing"
 	"net/http"
+	"log/slog"
 	"net/http/httptest"
 
 	"notebox/internal/assert" 
@@ -34,3 +35,28 @@ func TestPing(t *testing.T) {
 	body = bytes.TrimSpace(body) 
 	assert.Equal(t, string(body), "ok") 
 } 
+
+func TestPingE2E(t *testing.T) {
+	app := &application {
+		logger: slog.New(slog.DiscardHandler), 
+	}
+
+	ts := httptest.NewTLSServer(app.routes())
+	defer ts.Close() 
+
+	rs, err := ts.Client().Get(ts.URL + "/ping") 
+	if err != nil {
+		t.Fatal(err) 
+	}
+
+	assert.Equal(t, rs.StatusCode, http.StatusOK) 
+
+	defer rs.Body.Close() 
+	body, err := io.ReadAll(rs.Body) 
+	if err != nil {
+		t.Fatal(err) 
+	}
+
+	body = bytes.TrimSpace(body) 
+	assert.Equal(t, string(body), "ok") 
+}

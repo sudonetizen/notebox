@@ -14,7 +14,7 @@ type testServer struct {
 }
 
 
-func newTestApplication(t *testing.T) {
+func newTestApplication(t *testing.T) *application {
 	return &application{
 		logger: slog.New(slog.DiscardHandler),
 	}

@@ -21,8 +21,8 @@ import (
 // application struct 
 type application struct {
 	logger *slog.Logger 
-	notes *models.NoteModel 
-	users *models.UserModel 
+	notes models.NoteModelInterface 
+	users models.UserModelInterface 
 	templateCache map[string]*template.Template 
 	sessionManager *scs.SessionManager 
 }

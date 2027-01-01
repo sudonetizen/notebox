@@ -2,12 +2,16 @@ package main
 
 import (
 	"io"
+	"time"
 	"bytes"
 	"testing"
 	"log/slog"
 	"net/http" 
 	"net/http/httptest" 
 	"net/http/cookiejar" 
+
+	"github.com/alexedwards/scs/v2" 
+	"notebox/internal/models/mocks"
 )
 
 type testServer struct {
@@ -16,8 +20,21 @@ type testServer struct {
 
 
 func newTestApplication(t *testing.T) *application {
+	templateCache, err := newTemplateCache()
+	if err != nil {
+		t.Fatal(err) 
+	}
+
+	sessionManager := scs.New() 
+	sessionManager.Lifetime = 12 * time.Hour 
+	sessionManager.Cookie.Secure = true 
+
 	return &application{
 		logger: slog.New(slog.DiscardHandler),
+		notes: &mocks.NoteModel{},
+		users: &mocks.UserModel{},
+		templateCache: templateCache, 
+		sessionManager: sessionManager, 
 	}
 }
 

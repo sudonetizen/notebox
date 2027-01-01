@@ -7,6 +7,13 @@ import (
 )
 
 
+type NoteModelInterface interface {
+	Insert(title string, content string, expires int) (int, error)
+	Get(id int) (Note, error)
+	Latest() ([]Note, error)
+}
+
+
 type Note struct {
 	ID int
 	Title string

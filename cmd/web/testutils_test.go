@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http" 
 	"net/http/httptest" 
+	"net/http/cookiejar" 
 )
 
 type testServer struct {
@@ -23,6 +24,16 @@ func newTestApplication(t *testing.T) *application {
 
 func newTestServer(t *testing.T, h http.Handler) *testServer {
 	ts := httptest.NewTLSServer(h) 
+
+	jar, err := cookiejar.New(nil) 
+	if err != nil {
+		t.Fatal(err) 
+	}
+
+	ts.Client().Jar = jar 
+
+	ts.Client().CheckRedirect = func(req *http.Request, via []*http.Request) error { return http.ErrUseLastResponse } 
+
 	return &testServer{ts} 
 }
 
